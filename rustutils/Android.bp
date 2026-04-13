@@ -21,7 +21,7 @@ rust_defaults {
     rustlibs: [
         "liblibc",
         "liblog_rust",
-        "libnix",
+        "libnix_0_29_0",
         "libthiserror",
     ],
 }
