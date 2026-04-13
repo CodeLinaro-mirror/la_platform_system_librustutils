@@ -74,13 +74,13 @@ pub unsafe fn init_once() -> Result<(), std::io::Error> {
             continue;
         }
 
-        fcntl(raw_fd, F_SETFD(FdFlag::FD_CLOEXEC))?;
-
         // SAFETY: /proc/self/fd/* are file descriptors that are open. If `init_once()` was called
         // at the very beginning of the program execution (as requested by the safety requirement
         // of this function), this is the first time to claim the ownership of these file
         // descriptors.
         let owned_fd = unsafe { OwnedFd::from_raw_fd(raw_fd) };
+
+        fcntl(&owned_fd, F_SETFD(FdFlag::FD_CLOEXEC))?;
         fds.insert(raw_fd, Some(owned_fd));
     }
 
@@ -110,7 +110,6 @@ pub fn take_fd_ownership(raw_fd: RawFd) -> Result<OwnedFd, Error> {
 mod test {
     use super::*;
     use anyhow::Result;
-    use nix::fcntl::{fcntl, FdFlag, F_GETFD, F_SETFD};
     use nix::unistd::close;
     use std::os::fd::{AsRawFd, IntoRawFd};
     use tempfile::tempfile;
@@ -144,7 +143,9 @@ mod test {
     }
 
     fn is_fd_opened(raw_fd: RawFd) -> bool {
-        fcntl(raw_fd, F_GETFD).is_ok()
+        // SAFETY: F_GETFD doesn't take any other parameters, and  is safe even on an invalid file
+        // descriptor.
+        unsafe { libc::fcntl(raw_fd, libc::F_GETFD) != -1 }
     }
 
     #[test]
@@ -251,15 +252,19 @@ mod test {
         let fixture = Fixture::setup(2)?;
         let f = fixture.fds[0];
 
-        fcntl(f, F_SETFD(FdFlag::empty()))?;
+        // SAFETY: 0 is a valid parameter for F_SETFD.
+        let res = unsafe { libc::fcntl(f, libc::F_SETFD, 0) };
+        assert_ne!(res, -1);
 
         // SAFETY: assume files opened by Fixture are inherited ones
         unsafe {
             init_once()?;
         }
 
+        // SAFETY: F_GETFD doesn't need any extra parameters.
+        let flags = unsafe { libc::fcntl(f, libc::F_GETFD) };
+        assert_ne!(flags, -1);
         // FD_CLOEXEC should be set by init_once
-        let flags = fcntl(f.as_raw_fd(), F_GETFD)?;
         assert_eq!(flags, FdFlag::FD_CLOEXEC.bits());
 
         Ok(())
