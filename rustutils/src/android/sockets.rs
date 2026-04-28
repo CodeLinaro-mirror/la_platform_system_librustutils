@@ -14,11 +14,10 @@
 
 //! Provides utilities for sockets.
 
+use command_fds::inherited::{take_fd_ownership, InheritedFdError};
 use std::ffi::CString;
 use std::os::fd::OwnedFd;
 use thiserror::Error;
-
-use crate::inherited_fd;
 
 /// Errors this crate can generate
 #[derive(Error, Debug)]
@@ -30,7 +29,7 @@ pub enum SocketError {
 
     /// Error when taking ownership of the socket file descriptor.
     #[error("Failed to take file descriptor ownership: {0}")]
-    OwnershipFailed(inherited_fd::Error),
+    OwnershipFailed(InheritedFdError),
 }
 
 /// Get `OwnedFd` for a Unix domain socket that init created under the name `name`. See
@@ -40,9 +39,9 @@ pub enum SocketError {
 ///
 /// The returned file descriptor has the flag CLOEXEC set.
 ///
-/// This function returns `SocketError::OwnershipFailed` if `crate::inherited_fd::init_once` was
-/// not called very early in the process startup or this function is called multile times with the
-/// same `name`.
+/// This function returns `SocketError::OwnershipFailed` if
+/// `command_fds::inherited::init_inherited_fds` was not called very early in the process startup or
+/// this function is called multiple times with the same `name`.
 pub fn android_get_control_socket(name: &str) -> Result<OwnedFd, SocketError> {
     let cstr = CString::new(name).map_err(|_| SocketError::InvalidName(name.to_owned()))?;
     // SAFETY: android_get_control_socket doesn't take ownership of name
@@ -50,5 +49,5 @@ pub fn android_get_control_socket(name: &str) -> Result<OwnedFd, SocketError> {
     if fd < 0 {
         return Err(SocketError::InvalidName(name.to_owned()));
     }
-    inherited_fd::take_fd_ownership(fd).map_err(SocketError::OwnershipFailed)
+    take_fd_ownership(fd).map_err(SocketError::OwnershipFailed)
 }

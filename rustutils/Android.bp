@@ -19,6 +19,7 @@ rust_defaults {
         },
     },
     rustlibs: [
+        "libcommand_fds",
         "liblibc",
         "liblog_rust",
         "libnix",
