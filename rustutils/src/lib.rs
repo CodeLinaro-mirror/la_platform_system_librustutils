@@ -17,10 +17,3 @@
 #[cfg(target_os = "android")]
 pub mod android;
 pub mod log;
-
-/// Re-exports of `command_fds::inherited`.
-pub mod inherited_fd {
-    pub use command_fds::inherited::{
-        init_inherited_fds as init_once, take_fd_ownership, InheritedFdError as Error,
-    };
-}
