@@ -22,38 +22,9 @@ rust_library_rlib {
 // (not linker, libc, or baremetal) depends on only `no_std` Rust modules.
 // If linker / libc / baremetal, depend on the two libraries above as
 // appropriate.
-cc_defaults {
+// The target-specific whole_static_libs values provided by this module
+// are computed in build/soong/rust/toolchain_library.go from the same
+// configs used to compile rust modules.
+cc_defaults_rust_static_std {
     name: "rust_static_std",
-    target: {
-        android: {
-            whole_static_libs: [
-                "libstd",
-            ],
-        },
-        musl_arm64: {
-            whole_static_libs: [
-                "libstd",
-            ],
-        },
-        darwin_arm64: {
-            whole_static_libs: [
-                "libstd",
-            ],
-        },
-        glibc: {
-            whole_static_libs: [
-                "prebuilt_libstd",
-            ],
-        },
-        darwin_x86_64: {
-            whole_static_libs: [
-                "prebuilt_libstd",
-            ],
-        },
-        musl_x86_64: {
-            whole_static_libs: [
-                "prebuilt_libstd",
-            ],
-        },
-    },
 }
