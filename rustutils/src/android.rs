@@ -1,4 +1,4 @@
-// Copyright (C) 2021 The Android Open Source Project
+// Copyright (C) 2025 The Android Open Source Project
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -12,17 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! Android rust utilities.
+//! Android-specific functionality
 
-pub mod log;
-
-#[cfg(target_os = "android")]
+pub mod process;
+pub mod rootdev;
 pub mod sockets;
-
-#[cfg(target_os = "android")]
+mod sys;
 pub mod system_properties;
-
-#[cfg(target_os = "android")]
 pub mod users;
-
-pub mod inherited_fd;

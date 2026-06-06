@@ -1,0 +1,30 @@
+rust_library_rlib {
+    name: "libbionic_panic_abort",
+    crate_name: "bionic_panic_abort",
+    defaults: ["rust_sysroot_defaults"],
+    host_supported: false,
+    sysroot: false,
+    srcs: ["panic_abort.rs"],
+    no_stdlibs: true,
+}
+
+rust_library_rlib {
+    name: "liblibc_alloc_rust",
+    crate_name: "libc_alloc",
+    defaults: ["rust_sysroot_defaults"],
+    host_supported: false,
+    sysroot: false,
+    srcs: ["libc_alloc.rs"],
+    no_stdlibs: true,
+}
+
+// Apply this default if your normal C library or binary
+// (not linker, libc, or baremetal) depends on only `no_std` Rust modules.
+// If linker / libc / baremetal, depend on the two libraries above as
+// appropriate.
+// The target-specific whole_static_libs values provided by this module
+// are computed in build/soong/rust/toolchain_library.go from the same
+// configs used to compile rust modules.
+cc_defaults_rust_static_std {
+    name: "rust_static_std",
+}
