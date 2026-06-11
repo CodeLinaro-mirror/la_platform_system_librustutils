@@ -17,5 +17,3 @@
 #[cfg(target_os = "android")]
 pub mod android;
 pub mod log;
-
-pub mod bump;
