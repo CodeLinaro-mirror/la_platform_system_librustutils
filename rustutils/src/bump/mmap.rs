@@ -28,6 +28,11 @@ pub struct BumpMmap {
     size: usize,
 }
 
+// SAFETY: BumpMmap manages an exclusive memory mapping created via mmap.
+// The mapped virtual memory address space is shared process-wide and has no
+// thread-affine state. Transferring ownership of BumpMmap across threads is safe.
+unsafe impl Send for BumpMmap {}
+
 impl BumpMmap {
     /// Create a new mapping of the given size.
     ///
